@@ -1,0 +1,13 @@
+# Rust
+/target
+**/*.rs.bk
+
+# OS & IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local cache & test images
+*.log
+.picoview_cache/

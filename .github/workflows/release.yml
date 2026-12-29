@@ -1,0 +1,56 @@
+name: Release App
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+jobs:
+  release:
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: 'macos-latest'
+            target: 'aarch64-apple-darwin'
+            os: 'macos'
+          - platform: 'windows-latest'
+            target: 'x86_64-pc-windows-msvc'
+            os: 'windows'
+
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Build PicoView (GPUI)
+        run: cargo build --release --target ${{ matrix.target }} -p picoview-app
+
+      - name: Package macOS App & DMG
+        if: matrix.os == 'macos'
+        shell: bash
+        run: |
+          bash scripts/package-macos.sh --target ${{ matrix.target }} --skip-build
+
+      - name: Package Windows Binary
+        if: matrix.os == 'windows'
+        shell: bash
+        run: |
+          VERSION="$(awk -F'"' '/^version =/{print $2; exit}' crates/picoview-app/Cargo.toml)"
+          mkdir -p target/release/bundle
+          cp "target/${{ matrix.target }}/release/picoview.exe" "target/release/bundle/PicoView_${VERSION}_x64.exe"
+
+      - name: Upload Release Assets
+        uses: softprops/action-gh-release@v2
+        if: startsWith(github.ref, 'refs/tags/')
+        with:
+          files: |
+            target/release/bundle/PicoView_*.dmg
+            target/release/bundle/PicoView_*.exe

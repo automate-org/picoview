@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1b2440" />
+      <stop offset="55%" stop-color="#111827" />
+      <stop offset="100%" stop-color="#0b1020" />
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#6366f1" stop-opacity="0.42" />
+      <stop offset="65%" stop-color="#3b82f6" stop-opacity="0.16" />
+      <stop offset="100%" stop-color="#3b82f6" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="sheen" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.24" />
+      <stop offset="45%" stop-color="#ffffff" stop-opacity="0" />
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.24" />
+    </linearGradient>
+    <radialGradient id="pupil" cx="40%" cy="35%" r="75%">
+      <stop offset="0%" stop-color="#141b2d" />
+      <stop offset="100%" stop-color="#05070c" />
+    </radialGradient>
+    <clipPath id="aperture-clip">
+      <circle cx="256" cy="256" r="164" />
+    </clipPath>
+  </defs>
+
+  <!-- App icon rounded background -->
+  <rect width="512" height="512" rx="112" fill="url(#bg)" />
+  <circle cx="256" cy="256" r="176" fill="url(#glow)" />
+  <rect width="504" height="504" x="4" y="4" rx="108" fill="none" stroke="#ffffff" stroke-width="2" stroke-opacity="0.12" />
+
+  <!-- Picasa-inspired six-blade aperture -->
+  <g>
+    <path d="M 256.0,194.0 L 309.7,225.0 L 419.6,244.6 A 164,164 0 0 0 327.9,108.6 Z" fill="#f43f5e" />
+    <path d="M 309.7,225.0 L 309.7,287.0 L 347.7,392.0 A 164,164 0 0 0 419.6,244.6 Z" fill="#fb923c" />
+    <path d="M 309.7,287.0 L 256.0,318.0 L 184.1,403.4 A 164,164 0 0 0 347.7,392.0 Z" fill="#facc15" />
+    <path d="M 256.0,318.0 L 202.3,287.0 L 92.4,267.4 A 164,164 0 0 0 184.1,403.4 Z" fill="#34d399" />
+    <path d="M 202.3,287.0 L 202.3,225.0 L 164.3,120.0 A 164,164 0 0 0 92.4,267.4 Z" fill="#22d3ee" />
+    <path d="M 202.3,225.0 L 256.0,194.0 L 327.9,108.6 A 164,164 0 0 0 164.3,120.0 Z" fill="#6366f1" />
+
+    <!-- Soft glass sheen over the blades -->
+    <circle cx="256" cy="256" r="164" fill="url(#sheen)" clip-path="url(#aperture-clip)" />
+
+    <!-- Hexagonal shutter opening -->
+    <path d="M 256.0,194.0 L 309.7,225.0 L 309.7,287.0 L 256.0,318.0 L 202.3,287.0 L 202.3,225.0 Z"
+          fill="url(#pupil)" stroke="#ffffff" stroke-width="3" stroke-opacity="0.18" stroke-linejoin="round" />
+    <circle cx="256" cy="256" r="18" fill="#60a5fa" opacity="0.9" />
+  </g>
+</svg>
