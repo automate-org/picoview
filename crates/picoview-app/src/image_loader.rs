@@ -4,7 +4,7 @@ use std::io::Cursor;
 use std::path::Path;
 use std::sync::Arc;
 
-use anyhow::{anyhow, Result};
+use anyhow::{Result, anyhow};
 use fast_image_resize::images::{Image as FirImage, ImageRef as FirImageRef};
 use fast_image_resize::{
     FilterType as FirFilterType, PixelType, ResizeAlg, ResizeOptions, Resizer,
@@ -14,7 +14,7 @@ use image::codecs::gif::GifDecoder;
 use image::codecs::webp::WebPDecoder;
 use image::{AnimationDecoder, DynamicImage, Frame, ImageBuffer, ImageEncoder, Rgba, RgbaImage};
 use picoview_core::ExifParser;
-use smallvec::{smallvec, SmallVec};
+use smallvec::{SmallVec, smallvec};
 use zune_core::bytestream::ZCursor;
 use zune_core::colorspace::ColorSpace;
 use zune_core::options::DecoderOptions;
@@ -83,22 +83,20 @@ pub fn decode_photo(path: &Path, max_dim: Option<u32>) -> Result<LoadedPhoto> {
         .unwrap_or(1);
 
     // Large JPEGs can be downscaled during IDCT, avoiding a full-resolution decode.
-    if format == image::ImageFormat::Jpeg {
-        if let Some(limit) = max_dim {
-            if let Some((frames, width, height, is_downsampled, ambient_bg)) =
-                decode_jpeg_scaled_photo(&bytes, orientation, limit)
-            {
-                drop(bytes);
-                let base_render = Arc::new(RenderImage::new(frames));
-                return Ok(LoadedPhoto {
-                    original_width: width,
-                    original_height: height,
-                    is_downsampled,
-                    ambient_bg,
-                    rotations: [Some(base_render), None, None, None],
-                });
-            }
-        }
+    if format == image::ImageFormat::Jpeg
+        && let Some(limit) = max_dim
+        && let Some((frames, width, height, is_downsampled, ambient_bg)) =
+            decode_jpeg_scaled_photo(&bytes, orientation, limit)
+    {
+        drop(bytes);
+        let base_render = Arc::new(RenderImage::new(frames));
+        return Ok(LoadedPhoto {
+            original_width: width,
+            original_height: height,
+            is_downsampled,
+            ambient_bg,
+            rotations: [Some(base_render), None, None, None],
+        });
     }
 
     let (mut bgra_frames, original_width, original_height, is_downsampled, ambient_bg) =
@@ -241,14 +239,14 @@ pub fn decode_thumbnail(path: &Path, max_dim: u32) -> Result<Arc<RenderImage>> {
         .and_then(|ex| ex.orientation)
         .unwrap_or(1);
 
-    if format == image::ImageFormat::Jpeg {
-        if let Some((_, _, scaled)) = decode_jpeg_scaled_rgba(&bytes, orientation, max_dim) {
-            drop(bytes);
-            let (width, height) = fit_dimensions(scaled.width(), scaled.height(), max_dim);
-            let mut rgba = resize_rgba(&scaled, width, height, false);
-            rgba_to_bgra_in_place(&mut rgba);
-            return Ok(Arc::new(RenderImage::new(smallvec![Frame::new(rgba)])));
-        }
+    if format == image::ImageFormat::Jpeg
+        && let Some((_, _, scaled)) = decode_jpeg_scaled_rgba(&bytes, orientation, max_dim)
+    {
+        drop(bytes);
+        let (width, height) = fit_dimensions(scaled.width(), scaled.height(), max_dim);
+        let mut rgba = resize_rgba(&scaled, width, height, false);
+        rgba_to_bgra_in_place(&mut rgba);
+        return Ok(Arc::new(RenderImage::new(smallvec![Frame::new(rgba)])));
     }
 
     let dyn_img = image::load_from_memory_with_format(&bytes, format)?;

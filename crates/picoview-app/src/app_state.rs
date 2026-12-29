@@ -4,20 +4,20 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use gpui::{
-    div, point, prelude::FluentBuilder as _, px, svg, App, Bounds, ClipboardItem, Context,
-    ExternalPaths, FocusHandle, Focusable, InteractiveElement, IntoElement, KeyDownEvent,
-    ParentElement, PathPromptOptions, Pixels, Point, PromptButton, PromptLevel, Render,
-    RenderImage, ScrollHandle, SharedString, Styled, Subscription, Task, Window,
+    App, Bounds, ClipboardItem, Context, ExternalPaths, FocusHandle, Focusable, InteractiveElement,
+    IntoElement, KeyDownEvent, ParentElement, PathPromptOptions, Pixels, Point, PromptButton,
+    PromptLevel, Render, RenderImage, ScrollHandle, SharedString, Styled, Subscription, Task,
+    Window, div, point, prelude::FluentBuilder as _, px, svg,
 };
 #[cfg(any(target_os = "linux", target_os = "freebsd"))]
-use gpui::{transparent_black, CursorStyle, MouseButton, ResizeEdge};
+use gpui::{CursorStyle, MouseButton, ResizeEdge, transparent_black};
 use picoview_core::{
     ExifData, ExifParser, MediaItem, OpenTarget, RecentItem, RecentsStore, Scanner,
 };
 
 use crate::image_loader::{
-    decode_photo, decode_thumbnail, render_image_to_gpui_image, LoadedPhoto,
-    DEFAULT_DISPLAY_MAX_DIM,
+    DEFAULT_DISPLAY_MAX_DIM, LoadedPhoto, decode_photo, decode_thumbnail,
+    render_image_to_gpui_image,
 };
 use crate::views::{self, theme};
 
@@ -167,21 +167,21 @@ impl PicoViewApp {
 
     pub fn open_target(&mut self, target_path: PathBuf, external: bool, cx: &mut Context<Self>) {
         self.open_generation = self.open_generation.wrapping_add(1);
-        let gen = self.open_generation;
+        let open_gen = self.open_generation;
 
         match Scanner::open_target_path(&target_path) {
             Ok(OpenTarget::SinglePhoto {
                 siblings,
                 current_index,
             }) => {
-                self.finish_open_list(siblings, current_index, external, gen, cx);
+                self.finish_open_list(siblings, current_index, external, open_gen, cx);
             }
             Ok(OpenTarget::Folder { items, .. }) => {
                 if items.is_empty() {
                     self.show_toast("文件夹内没有受支持的图片", cx);
                     return;
                 }
-                self.finish_open_list(items, 0, external, gen, cx);
+                self.finish_open_list(items, 0, external, open_gen, cx);
             }
             Err(err) => {
                 self.show_toast(format!("无法打开图片: {err}"), cx);
@@ -194,7 +194,7 @@ impl PicoViewApp {
         items: Vec<MediaItem>,
         index: usize,
         external: bool,
-        gen: u64,
+        open_gen: u64,
         cx: &mut Context<Self>,
     ) {
         let Some(target_item) = items.get(index).cloned() else {
@@ -216,7 +216,7 @@ impl PicoViewApp {
                     .await;
 
                 this.update(cx, |app, cx| {
-                    if app.open_generation != gen {
+                    if app.open_generation != open_gen {
                         return;
                     }
                     match decoded {
@@ -376,10 +376,10 @@ impl PicoViewApp {
             neighbors.push(self.photo_list[self.active_index + 1].path.clone());
         }
         #[cfg(not(target_os = "windows"))]
-        if let Some(prev_idx) = self.active_index.checked_sub(1) {
-            if let Some(item) = self.photo_list.get(prev_idx) {
-                neighbors.push(item.path.clone());
-            }
+        if let Some(prev_idx) = self.active_index.checked_sub(1)
+            && let Some(item) = self.photo_list.get(prev_idx)
+        {
+            neighbors.push(item.path.clone());
         }
         let to_prefetch: Vec<String> = neighbors
             .into_iter()
@@ -792,11 +792,11 @@ impl PicoViewApp {
 
     pub fn toggle_exif(&mut self, cx: &mut Context<Self>) {
         self.show_exif = !self.show_exif;
-        if self.show_exif {
-            if let Some(item) = self.current_item() {
-                let path = item.path.clone();
-                self.load_exif(path, cx);
-            }
+        if self.show_exif
+            && let Some(item) = self.current_item()
+        {
+            let path = item.path.clone();
+            self.load_exif(path, cx);
         }
         cx.notify();
     }
@@ -855,13 +855,12 @@ impl PicoViewApp {
             let encoded = cx
                 .background_executor()
                 .spawn(async move {
-                    if is_downsampled {
-                        if let Some(ref p) = item_path {
-                            if let Ok(mut full) = decode_photo(PathBuf::from(p).as_path(), None) {
-                                let full_img = full.render_image_for_rotation(turns);
-                                return render_image_to_gpui_image(&full_img);
-                            }
-                        }
+                    if is_downsampled
+                        && let Some(ref p) = item_path
+                        && let Ok(mut full) = decode_photo(PathBuf::from(p).as_path(), None)
+                    {
+                        let full_img = full.render_image_for_rotation(turns);
+                        return render_image_to_gpui_image(&full_img);
                     }
                     render_image_to_gpui_image(&render_img)
                 })
@@ -958,12 +957,12 @@ impl PicoViewApp {
         });
 
         cx.spawn_in(window, async move |this, cx| {
-            if let Ok(Ok(Some(paths))) = rx.await {
-                if let Some(first) = paths.into_iter().next() {
-                    let _ = this.update(cx, |app, cx| {
-                        app.open_target(first, false, cx);
-                    });
-                }
+            if let Ok(Ok(Some(paths))) = rx.await
+                && let Some(first) = paths.into_iter().next()
+            {
+                let _ = this.update(cx, |app, cx| {
+                    app.open_target(first, false, cx);
+                });
             }
         })
         .detach();

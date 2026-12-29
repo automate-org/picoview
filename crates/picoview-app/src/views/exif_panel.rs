@@ -1,8 +1,8 @@
 use gpui::{
-    div, prelude::FluentBuilder as _, px, svg, Context, InteractiveElement, IntoElement,
-    MouseButton, ParentElement, SharedString, StatefulInteractiveElement, Styled,
+    Context, InteractiveElement, IntoElement, MouseButton, ParentElement, SharedString,
+    StatefulInteractiveElement, Styled, div, prelude::FluentBuilder as _, px, svg,
 };
-use picoview_core::{format_bytes, ExifData, MediaItem};
+use picoview_core::{ExifData, MediaItem, format_bytes};
 
 use crate::app_state::PicoViewApp;
 use crate::views::theme;

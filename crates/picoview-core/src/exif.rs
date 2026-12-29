@@ -67,12 +67,11 @@ impl ExifParser {
         if let Some(field) = exif.get_field(Tag::ExposureTime, In::PRIMARY) {
             data.exposure_time = Some(format!("{}s", field.display_value()));
         }
-        if let Some(field) = exif.get_field(Tag::PhotographicSensitivity, In::PRIMARY) {
-            if let Value::Short(ref v) = field.value {
-                if let Some(&iso) = v.first() {
-                    data.iso = Some(iso as u32);
-                }
-            }
+        if let Some(field) = exif.get_field(Tag::PhotographicSensitivity, In::PRIMARY)
+            && let Value::Short(ref v) = field.value
+            && let Some(&iso) = v.first()
+        {
+            data.iso = Some(iso as u32);
         }
         if let Some(field) = exif.get_field(Tag::FocalLength, In::PRIMARY) {
             data.focal_length = Some(format!("{}mm", field.display_value()));
@@ -87,12 +86,11 @@ impl ExifParser {
                     .to_string(),
             );
         }
-        if let Some(field) = exif.get_field(Tag::Orientation, In::PRIMARY) {
-            if let Value::Short(ref v) = field.value {
-                if let Some(&orientation) = v.first() {
-                    data.orientation = Some(orientation as u32);
-                }
-            }
+        if let Some(field) = exif.get_field(Tag::Orientation, In::PRIMARY)
+            && let Value::Short(ref v) = field.value
+            && let Some(&orientation) = v.first()
+        {
+            data.orientation = Some(orientation as u32);
         }
 
         Ok(data)

@@ -1,6 +1,6 @@
 use gpui::{
-    div, svg, Context, InteractiveElement, IntoElement, ParentElement, StatefulInteractiveElement,
-    Styled,
+    Context, InteractiveElement, IntoElement, ParentElement, StatefulInteractiveElement, Styled,
+    div, svg,
 };
 
 use crate::app_state::PicoViewApp;
@@ -38,7 +38,7 @@ pub fn window_maximize_button(
 }
 
 pub mod theme {
-    use gpui::{rgba, Rgba};
+    use gpui::{Rgba, rgba};
 
     pub const BG_MASK: Rgba = Rgba {
         r: 14.0 / 255.0,

@@ -1,8 +1,8 @@
 use gpui::{
-    div, img, point, prelude::FluentBuilder as _, px, svg, Context, InteractiveElement,
-    IntoElement, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, ObjectFit,
-    ParentElement, ScrollWheelEvent, SharedString, StatefulInteractiveElement, Styled, StyledImage,
-    Window,
+    Context, InteractiveElement, IntoElement, MouseButton, MouseDownEvent, MouseMoveEvent,
+    MouseUpEvent, ObjectFit, ParentElement, ScrollWheelEvent, SharedString,
+    StatefulInteractiveElement, Styled, StyledImage, Window, div, img, point,
+    prelude::FluentBuilder as _, px, svg,
 };
 
 use crate::app_state::{PhotoLoadState, PicoViewApp};

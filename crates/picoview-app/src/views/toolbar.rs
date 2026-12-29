@@ -1,6 +1,6 @@
 use gpui::{
-    div, px, svg, Context, InteractiveElement, IntoElement, MouseButton, ParentElement,
-    SharedString, StatefulInteractiveElement, Styled,
+    Context, InteractiveElement, IntoElement, MouseButton, ParentElement, SharedString,
+    StatefulInteractiveElement, Styled, div, px, svg,
 };
 
 use crate::app_state::PicoViewApp;

@@ -1,6 +1,7 @@
 use gpui::{
-    div, img, prelude::FluentBuilder as _, px, svg, Context, InteractiveElement, IntoElement,
-    ObjectFit, ParentElement, SharedString, StatefulInteractiveElement, Styled, StyledImage,
+    Context, InteractiveElement, IntoElement, ObjectFit, ParentElement, SharedString,
+    StatefulInteractiveElement, Styled, StyledImage, div, img, prelude::FluentBuilder as _, px,
+    svg,
 };
 use picoview_core::RecentsStore;
 

@@ -1,4 +1,4 @@
-use anyhow::{bail, Result};
+use anyhow::{Result, bail};
 use std::path::Path;
 
 use crate::models::{MediaItem, OpenTarget};
@@ -78,10 +78,11 @@ impl Scanner {
         if let Ok(entries) = std::fs::read_dir(path) {
             for entry in entries.flatten() {
                 let p = entry.path();
-                if p.is_file() && Self::is_image_file(&p) {
-                    if let Some(item) = Self::path_to_media_item(&p) {
-                        items.push(item);
-                    }
+                if p.is_file()
+                    && Self::is_image_file(&p)
+                    && let Some(item) = Self::path_to_media_item(&p)
+                {
+                    items.push(item);
                 }
             }
         }

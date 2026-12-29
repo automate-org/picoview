@@ -1,7 +1,7 @@
 use gpui::{
-    div, img, point, prelude::FluentBuilder as _, px, svg, Context, InteractiveElement,
-    IntoElement, MouseButton, ObjectFit, ParentElement, ScrollWheelEvent,
-    StatefulInteractiveElement, Styled, StyledImage, Window,
+    Context, InteractiveElement, IntoElement, MouseButton, ObjectFit, ParentElement,
+    ScrollWheelEvent, StatefulInteractiveElement, Styled, StyledImage, Window, div, img, point,
+    prelude::FluentBuilder as _, px, svg,
 };
 
 use crate::app_state::{PicoViewApp, ThumbnailState};

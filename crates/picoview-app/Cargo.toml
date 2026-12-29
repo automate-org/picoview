@@ -2,7 +2,7 @@
 name = "picoview-app"
 version = "0.2.0"
 description = "A fast, lightweight cross-platform photo viewer inspired by Google Picasa, built with GPUI"
-edition = "2021"
+edition = "2024"
 authors = ["PicoView Team"]
 license = "Apache-2.0"
 
