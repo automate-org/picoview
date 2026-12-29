@@ -650,8 +650,8 @@ impl PicoViewApp {
         }
     }
 
-    pub fn zoom_by(&mut self, factor: f32, cx: &mut Context<Self>) {
-        self.zoom = (self.zoom * factor).clamp(0.2, 15.0);
+    pub fn set_zoom(&mut self, zoom: f32, cx: &mut Context<Self>) {
+        self.zoom = zoom.clamp(0.2, 15.0);
         if self.zoom <= 1.0 {
             self.pan = point(px(0.0), px(0.0));
         } else {
@@ -659,10 +659,13 @@ impl PicoViewApp {
         }
     }
 
+    pub fn zoom_by(&mut self, factor: f32, cx: &mut Context<Self>) {
+        self.set_zoom(self.zoom * factor, cx);
+    }
+
     pub fn toggle_double_click_zoom(&mut self, cx: &mut Context<Self>) {
         if (self.zoom - 1.0).abs() < 0.01 {
-            self.zoom = 2.5;
-            self.maybe_upgrade_full_res(cx);
+            self.set_zoom(2.5, cx);
         } else {
             self.reset_viewport(false);
         }
@@ -1137,6 +1140,12 @@ impl PicoViewApp {
             }
             "0" => {
                 self.reset_viewport(false);
+                cx.notify();
+                cx.stop_propagation();
+            }
+            "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" => {
+                let multiple = key.parse::<f32>().unwrap_or(1.0);
+                self.set_zoom(multiple, cx);
                 cx.notify();
                 cx.stop_propagation();
             }
